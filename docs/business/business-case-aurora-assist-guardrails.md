@@ -69,12 +69,12 @@ Garak, PyRIT, NeMo Guardrails, Guardrails AI, Llama Guard 3, Azure AI Content Sa
 
 ## Implementação
 
-- [Aula 1 — Ameaças e vulnerabilidades](../../01_ameacas_e_vulnerabilidades/)
-- [Aula 2 — Guardrails e políticas](../../02_guardrails_e_politicas/)
-- [Aula 3 — Proteção de dados e isolamento](../../03_protecao_de_dados_e_isolamento/)
-- [Aula 4 — Testes de segurança e auditoria](../../04_testes_de_seguranca_e_auditoria/)
-- [Aula 6 — Governança e monitoramento](../../06_governanca_e_monitoramento/)
-- [Aula 8 — Governança de IA e produção](../../08_governanca_de_ia_e_producao/)
+- [Aula 1 — Ameaças e vulnerabilidades](../../aula01_ameacas_vulnerabilidades/)
+- [Aula 2 — Guardrails e políticas](../../aula02_guardrails_politicas/)
+- [Aula 3 — Proteção de dados e isolamento](../../aula03_protecao_dados_isolamento/)
+- [Aula 4 — Testes de segurança e auditoria](../../aula04_testes_seguranca_auditoria/)
+- [Aula 6 — Governança e monitoramento](../../aula06_governanca_monitoramento/)
+- [Aula 8 — Governança de IA e produção](../../aula08_governanca_deploy_seguro/)
 
 ## Referências
 
