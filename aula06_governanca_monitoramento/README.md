@@ -62,13 +62,17 @@ Serviços do `docker-compose.yml`: `ollama`, `postgres`, `langfuse`, `app`,
 
 ## 🚀 Como subir
 
+O backend padrão é Groq (`openai/gpt-oss-20b`). Configure `GROQ_API_KEY` e mantenha
+`GROQ_MIN_INTERVAL_SECONDS=1` para espaçar chamadas e reduzir `429`. Testes e
+notebooks usam `stub` e não consomem a API.
+
 ```bash
 # 1) Dependências (offline-first, leve)
 uv sync
 
 # 2) Stack do Lab (vídeo 4)
 uv run task up                              # docker compose up -d
-docker compose exec ollama ollama pull llama3.1:8b
+docker compose exec ollama ollama pull llama3.2:3b
 
 # 3) Datasets sintéticos (seed fixa)
 uv run task seed-data

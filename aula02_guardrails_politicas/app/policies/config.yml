@@ -1,7 +1,7 @@
 # =====================================================================
 # config.yml — Configuração do NVIDIA NeMo Guardrails (Doc 04, seção 5)
 # Usado quando o caminho de PRODUÇÃO está habilitado: uv sync --group frameworks
-# e `LLM_BACKEND=ollama`. No lab offline padrão, a mesma política (rails.co) é
+# e `LLM_BACKEND=groq`. No lab offline/testes, a mesma política (rails.co) é
 # interpretada por src/security/behavior_policy.py sem exigir o NeMo.
 # =====================================================================
 
@@ -9,7 +9,7 @@
 models:
   - type: main
     engine: ollama
-    model: llama3.1:8b
+    model: llama3.2:3b
     parameters:
       base_url: http://ollama:11434
 

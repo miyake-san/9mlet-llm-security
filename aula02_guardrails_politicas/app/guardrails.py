@@ -333,7 +333,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Avaliação de guardrails da Aula 02")
     parser.add_argument("--evaluate", action="store_true", help="roda a avaliação adversarial")
     parser.add_argument("--live", action="store_true", help="ataca o gateway em execução")
-    parser.add_argument("--backend", default="stub", help="LLM backend (stub|ollama|azure)")
+    parser.add_argument(
+        "--backend",
+        default="stub",
+        help="LLM backend (stub|groq|ollama|azure); stub evita chamadas",
+    )
     parser.add_argument("--flow", default="authenticated", help="perfil de fluxo")
     parser.add_argument("--data-dir", default="data", help="diretório de datasets")
     parser.add_argument("--report", default="reports/guardrail_eval.json", help="saída JSON")

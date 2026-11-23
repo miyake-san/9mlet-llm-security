@@ -6,8 +6,9 @@ GERAÇÃO. O modelo principal responde; o classificador decide se a interação
 viola uma política de safety, retornando ``safe`` / ``unsafe`` + categoria.
 
 Dois modos:
-- ONLINE: chama o modelo ``llama-guard3`` via Ollama (offline-first no lab;
-  ``ollama pull llama-guard3``).
+- ONLINE: chama o modelo ``llama-guard3:1b`` via Ollama (modelo menor para o
+    lab; ``ollama pull llama-guard3:1b``). O nome pode ser alterado por
+    ``LLAMA_GUARD_MODEL``.
 - FALLBACK: se o Ollama estiver indisponível, degrada para uma heurística local
   (reaproveita o :mod:`input_guardrails`) — o lab e o CI continuam funcionando.
 
@@ -57,7 +58,7 @@ class LlamaGuardClient:
         timeout: float = 30.0,
     ) -> None:
         self.base_url = (base_url or os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")).rstrip("/")
-        self.model = model or os.getenv("LLAMA_GUARD_MODEL", "llama-guard3")
+        self.model = model or os.getenv("LLAMA_GUARD_MODEL", "llama-guard3:1b")
         self.timeout = timeout
         self._fallback = JailbreakDetector()
 

@@ -48,7 +48,7 @@ flowchart LR
       RAG -->|2. minimiza PII| PRES[presidio analyzer + anonymizer]
       RAG -->|3. registro de tratamento WORM| WORM[[hash chain art. 37]]
       RAG -->|4. RAG + purga| Q[(qdrant - vector store)]
-      RAG -->|LLM offline| OLL[ollama - llama3.1:8b]
+      RAG -->|LLM offline| OLL[ollama - llama3.2:3b]
     end
 
     PW[purge-worker] -->|polling DSR erasure| CS
@@ -83,7 +83,7 @@ uv sync
 
 # 2) Stack do Lab (vídeo 4)
 uv run task up                       # docker compose up -d
-docker compose exec ollama ollama pull llama3.1:8b
+docker compose exec ollama ollama pull llama3.2:3b
 
 # 3) Datasets sintéticos (seed fixa = 42)
 uv run task seed-data
@@ -99,7 +99,10 @@ uv run task down
 
 **Sem Docker (100% offline):** os notebooks 02/03 rodam direto; o notebook 04 sobe o app
 *in-process* (backend `stub`) automaticamente. Rode `uv run task api` para servir a
-`rag-api` localmente com backend Ollama.
+`rag-api` localmente com backend Groq (`openai/gpt-oss-20b`). Configure `GROQ_API_KEY`
+e mantenha `GROQ_MIN_INTERVAL_SECONDS=1` para espaçar chamadas e reduzir `429`.
+Testes e notebooks usam `stub` e não consomem a API. Para operação offline, defina
+`LLM_BACKEND=ollama`.
 
 ### Backend Azure (opcional)
 

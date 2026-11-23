@@ -67,12 +67,12 @@ testpaths = ["tests"]
 
 # Atalhos de tarefa — execute com: `uv run task <nome>`
 [tool.taskipy.tasks]
-up = "docker compose up -d"
+up = "docker compose up -d --build"
 down = "docker compose down -v"
 logs = "docker compose logs -f"
 api = "uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
 seed-data = "python scripts/generate_datasets.py"
-scan = "docker compose --profile redteam run --rm redteam-runner"
+scan = "docker compose --profile redteam run --build --rm redteam-runner"
 eval = "python -m src.security.redteam --replay --report reports/attack_replay.json"
 test = "pytest"
 lint = "ruff check ."

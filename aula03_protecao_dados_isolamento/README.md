@@ -65,13 +65,18 @@ Serviços do `docker-compose.yml`:
 
 ## 🚀 Como subir
 
+O padrão de integração LLM do curso é Groq (`openai/gpt-oss-20b`). Nesta aula,
+os exercícios de PII e isolamento são determinísticos e não fazem chamadas ao
+LLM; quando uma integração for adicionada, configure `GROQ_API_KEY` e
+`GROQ_MIN_INTERVAL_SECONDS=1` para reduzir `429`. Os testes usam `stub`.
+
 ```powershell
 # 0) Ambiente Python (para notebooks/testes offline)
 uv sync                              # runtime + dev (não baixa Presidio/torch)
 
 # 1) Suba a stack do Lab (vídeo 4)
 uv run task up                       # docker compose up -d
-docker compose exec ollama ollama pull llama3.1:8b
+docker compose exec ollama ollama pull llama3.2:3b
 
 # 2) Gere os datasets sintéticos (seed fixa = 42)
 uv run task seed-data

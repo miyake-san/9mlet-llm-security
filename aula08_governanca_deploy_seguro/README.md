@@ -86,6 +86,10 @@ flowchart LR
 
 ## 🚀 Como subir
 
+O backend padrão é Groq (`openai/gpt-oss-20b`). Configure `GROQ_API_KEY` e mantenha
+`GROQ_MIN_INTERVAL_SECONDS=1` para espaçar chamadas e reduzir `429`. Testes e
+notebooks usam `stub` e não consomem a API.
+
 ```bash
 # 1) Ambiente Python (offline-first; libs de segurança ficam em grupos opcionais)
 uv sync
@@ -95,7 +99,7 @@ uv run task seed-data
 
 # 3) Stack do Lab (agente + LLM local + observabilidade + vector store)
 docker compose up -d
-docker compose exec ollama ollama pull llama3.1:8b
+docker compose exec ollama ollama pull llama3.2:3b
 
 # 4) Deploy gate DevSecOps (offline, determinístico)
 uv run task gate-naive   # versão INGÊNUA  -> BLOQUEIA (rollback por SLO)

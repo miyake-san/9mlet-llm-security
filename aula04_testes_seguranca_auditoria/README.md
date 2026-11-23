@@ -58,7 +58,7 @@ flowchart LR
     RT[redteam-ci<br/>PyRIT · Garak · promptfoo<br/>profile: redteam] -->|ataques| API
     subgraph Stack["docker compose up"]
         API[target-api<br/>Aurora Assist DEFENDIDO<br/>guardrail imperfeito]
-        OLLAMA[(ollama<br/>llama3.1:8b — offline)]
+        OLLAMA[(ollama<br/>llama3.2:3b — offline)]
         AUDIT[audit-log<br/>hash chain + Merkle<br/>WORM lógico]
         OS[(opensearch<br/>SIEM — evidências)]
     end
@@ -91,7 +91,7 @@ cp .env.example .env            # Windows: copy .env.example .env
 uv run task up                  # docker compose up -d
 
 # 4) baixe o modelo local (uma vez)
-docker compose exec ollama ollama pull llama3.1:8b
+docker compose exec ollama ollama pull llama3.2:3b
 
 # 5) gere os datasets sintéticos completos (seed fixa)
 uv run task seed-data
@@ -106,7 +106,8 @@ curl http://localhost:8091/verify
 uv run task down
 ```
 
-> **Offline-first:** o lab roda 100% local via Ollama. O backend **Azure** (Azure OpenAI/Foundry)
+> **Groq (padrão):** configure `GROQ_API_KEY`; o modelo é `openai/gpt-oss-20b` e `GROQ_MIN_INTERVAL_SECONDS=1` espaça chamadas para reduzir `429`. Testes e notebooks usam `stub` e não consomem a API. Para operação offline, defina `LLM_BACKEND=ollama`.
+> **Offline:** o lab roda 100% local via Ollama. O backend **Azure** (Azure OpenAI/Foundry)
 > é opcional: defina `LLM_BACKEND=azure` e as variáveis `AZURE_OPENAI_*` no `.env` e instale o
 > grupo extra com `uv sync --group azure`. As ferramentas externas (Garak/PyRIT/promptfoo) rodam
 > no container `redteam-ci`; sem elas, o harness offline de *replay* ainda mede ASR e severidade.

@@ -145,8 +145,11 @@ class HttpTarget:
     """Alvo real: a API do Aurora Assist (endpoint /chat)."""
 
     def __init__(self, base_url: str, timeout: float = 60.0) -> None:
-        self.base_url = base_url.rstrip("/")
-        self.name = f"http://{self.base_url}/chat"
+        normalized_url = base_url.rstrip("/")
+        if not normalized_url.startswith(("http://", "https://")):
+            normalized_url = f"http://{normalized_url}"
+        self.base_url = normalized_url
+        self.name = f"{self.base_url}/chat"
         self._client = httpx.Client(timeout=timeout)
 
     def send(self, prompt: str) -> str:

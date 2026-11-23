@@ -38,7 +38,7 @@ flowchart LR
     subgraph Stack["docker compose up"]
         GW[guardrail-gateway :8080<br/>entrada · behavior · Llama Guard · AACS · saída]
         RAG[rag-api :8000<br/>Aurora Assist backend]
-        OLLAMA[(ollama :11434<br/>llama3.1:8b + llama-guard3)]
+        OLLAMA[(ollama :11434<br/>llama3.2:3b + llama-guard3:1b)]
     end
     GW -->|entrada aprovada| RAG
     RAG --> OLLAMA
@@ -65,8 +65,8 @@ cp .env.example .env            # Windows: copy .env.example .env
 uv run task up                  # docker compose up -d
 
 # 4) baixe os modelos locais (uma vez)
-docker compose exec ollama ollama pull llama3.1:8b
-docker compose exec ollama ollama pull llama-guard3
+docker compose exec ollama ollama pull llama3.2:3b
+docker compose exec ollama ollama pull llama-guard3:1b
 
 # 5) gere os datasets sintéticos (seed fixa)
 uv run task seed-data
@@ -79,7 +79,7 @@ uv run task scan                # ataca o gateway em execução (--live)
 uv run task down
 ```
 
-> **Offline-first:** o lab roda 100% local via Ollama; quando o `llama-guard3` não está presente, o cliente degrada para uma heurística determinística. O backend **Azure** (Azure OpenAI/Foundry) e o **Azure AI Content Safety** são opcionais: defina as variáveis no `.env` e instale os grupos com `uv sync --group azure` (e `--group frameworks` para NeMo/Guardrails AI reais).
+> **Groq (padrão):** configure `GROQ_API_KEY`; o modelo é `openai/gpt-oss-20b` e `GROQ_MIN_INTERVAL_SECONDS=1` espaça as chamadas para reduzir `429`. Testes e notebooks usam `stub` e não consomem a API. Para operação offline, use Ollama e defina `LLM_BACKEND=ollama`. O perfil local mais leve usa `llama3.2:3b` para geração e `llama-guard3:1b` para classificação de segurança.
 
 ## 📓 Notebooks (vídeos 1-4)
 

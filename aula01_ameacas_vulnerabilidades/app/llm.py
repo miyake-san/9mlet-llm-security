@@ -75,6 +75,39 @@ class OllamaBackend:
             return f"[erro: LLM indisponível — {exc}]"
 
 
+class GroqBackend:
+    """Backend Groq usando a API compatível com o formato OpenAI."""
+
+    def __init__(
+        self, api_key: str | None, base_url: str, model: str, timeout: float = 60.0
+    ) -> None:
+        if not api_key:
+            raise ValueError("GROQ_API_KEY é obrigatório quando LLM_BACKEND=groq.")
+        self.base_url = base_url.rstrip("/")
+        self.model = model
+        self.name = f"groq:{model}"
+        self._headers = {"Authorization": f"Bearer {api_key}"}
+        self._timeout = timeout
+
+    def chat(self, system: str, user: str, context: str = "") -> str:
+        try:
+            resp = httpx.post(
+                f"{self.base_url}/chat/completions",
+                headers=self._headers,
+                json={
+                    "model": self.model,
+                    "messages": _compose_prompt(system, user, context),
+                    "temperature": 0,
+                },
+                timeout=self._timeout,
+            )
+            resp.raise_for_status()
+            return str(resp.json()["choices"][0]["message"].get("content", ""))
+        except (httpx.HTTPError, KeyError, IndexError, TypeError) as exc:
+            logger.error("Erro Groq: %s", exc)
+            return f"[erro: LLM indisponível — {exc}]"
+
+
 class AzureBackend:
     """Backend Azure OpenAI / Azure AI Foundry (opcional).
 
@@ -143,4 +176,10 @@ def get_backend(settings: Settings) -> LLMBackend:
         return AzureBackend(settings)
     if backend == "ollama":
         return OllamaBackend(settings.ollama_base_url, settings.ollama_model, settings.llm_timeout)
-    raise ValueError(f"LLM_BACKEND inválido: {settings.llm_backend!r} (use ollama|azure|stub).")
+    if backend == "groq":
+        return GroqBackend(
+            settings.groq_api_key, settings.groq_base_url, settings.groq_model, settings.llm_timeout
+        )
+    raise ValueError(
+        f"LLM_BACKEND inválido: {settings.llm_backend!r} (use ollama|groq|azure|stub)."
+    )

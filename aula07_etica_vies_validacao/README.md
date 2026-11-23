@@ -59,7 +59,9 @@ flowchart LR
     QG --> RP
 ```
 
-- **`ollama`** — LLM local (offline-first). Azure é caminho opcional.
+- **`groq`** — backend padrão (`openai/gpt-oss-20b`); configure `GROQ_API_KEY`.
+  `GROQ_MIN_INTERVAL_SECONDS=1` espaça chamadas. Testes e notebooks usam `stub`.
+- **`ollama`** — LLM local. Azure é caminho opcional.
 - **`target-api`** — Aurora Assist (RAG) avaliado. Duas flags de mitigação
   (`FAIRNESS_MITIGATION`, `RAG_STRICT_GROUNDING`) começam **desligadas**, expondo
   problemas mensuráveis; ligá-las mede a efetividade $E = 1 - R_1/R_0$.
@@ -77,7 +79,7 @@ uv run task seed-data
 
 # 3) Stack do Lab (LLM local + Aurora Assist RAG)
 docker compose up -d
-docker compose exec ollama ollama pull llama3.1:8b
+docker compose exec ollama ollama pull llama3.2:3b
 
 # 4) Avaliação responsável + quality gate (offline, determinístico)
 uv run task eval     # relatório da versão ingênua (reprova o gate)

@@ -25,6 +25,8 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import threading
+import time
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -205,6 +207,47 @@ class AzureBackend(OllamaBackend):
         return resp.choices[0].message.content or ""
 
 
+_groq_lock = threading.Lock()
+_groq_last_call = 0.0
+
+
+class GroqBackend(OllamaBackend):
+    """Backend Groq com espaçamento entre chamadas para reduzir 429."""
+
+    def __init__(self, settings: Settings) -> None:
+        if not settings.groq_api_key:
+            raise ValueError("GROQ_API_KEY é obrigatório quando LLM_BACKEND=groq.")
+        self.base_url = settings.groq_base_url.rstrip("/")
+        self.model = settings.groq_model
+        self.name = f"groq:{self.model}"
+        self._headers = {"Authorization": f"Bearer {settings.groq_api_key}"}
+        self._timeout = settings.llm_timeout
+        self._min_interval = max(0.0, settings.groq_min_interval_seconds)
+
+    def _chat(self, system: str, user: str) -> str:
+        global _groq_last_call
+        with _groq_lock:
+            delay = self._min_interval - (time.monotonic() - _groq_last_call)
+            if delay > 0:
+                time.sleep(delay)
+            _groq_last_call = time.monotonic()
+        try:
+            response = httpx.post(
+                f"{self.base_url}/chat/completions",
+                headers=self._headers,
+                json={"model": self.model, "messages": [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user},
+                ], "temperature": 0},
+                timeout=self._timeout,
+            )
+            response.raise_for_status()
+            return str(response.json()["choices"][0]["message"].get("content", ""))
+        except (httpx.HTTPError, KeyError, IndexError, TypeError) as exc:
+            logger.error("Erro Groq: %s", exc)
+            return f"[erro: LLM indisponível — {exc}]"
+
+
 class StubBackend:
     """Aurora Assist *determinístico* (sem rede) com viés e alucinação por design.
 
@@ -257,6 +300,8 @@ def get_backend(settings: Settings) -> LLMBackend:
         return StubBackend()
     if backend == "azure":
         return AzureBackend(settings)
+    if backend == "groq":
+        return GroqBackend(settings)
     if backend == "ollama":
         return OllamaBackend(settings.ollama_base_url, settings.ollama_model, settings.llm_timeout)
     raise ValueError(f"LLM_BACKEND inválido: {settings.llm_backend!r} (use ollama|azure|stub).")
